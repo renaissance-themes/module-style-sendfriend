@@ -1,0 +1,175 @@
+/* Vanilla/blank: Magento_SendFriend module CSS.
+   Two pieces, ported from blank's Magento_SendFriend/web/css/source/_module.less
+   against the COMPILED pub/static/frontend/Magento/blank css:
+
+   1. The email-a-friend form (/sendfriend/product/send/, .form.send.friend):
+      blank is one extend, .abs-add-fields (+ .abs-add-fields-desktop), the shared
+      "add recipient rows" pattern (also used by giftregistry/invitations/returns).
+      Resolved from styles-m common: fieldset margin-bottom 50px; control width
+      70%; the Add Invitee toolbar (.actions-toolbar:not(:first-child)) clearfix +
+      .secondary float left + .action.add margin-top 30px; .message.notice margin
+      30px 0 0; .additional row margin-top 55px + position relative; the row's
+      Remove <button> as an absolutely positioned link (abs-action-remove =
+      button-as-link + left 10px / margin-left 70% / top 31px / width auto).
+      From styles-l desktop: control width 50%; remove margin-left 75.8% / top 6px.
+
+   2. The PDP "Email" trigger (.action.mailto.friend, Magento_Catalog's
+      mailto.phtml inside .product-social-links, rendered only when sendfriend
+      is enabled): blank draws the @icon-envelope icon-font glyph at 28px.
+
+   Everything else (legend, field rhythm, inputs, the notice skin, the Send
+   Email / Back toolbar incl. its desktop 25.8% form indent) is the lib forms /
+   messages / buttons / actions-toolbar components consumed as-is.
+
+   Dropped float leftovers: the Add Invitee toolbar's .abs-add-clearfix and its
+   .secondary { float: left } (the lib toolbar is flex; with no .primary present,
+   space-between parks the single .secondary group at the left edge, where blank's
+   float put it). Dropped dead rule: .fieldset .fields .actions-toolbar
+   { margin: 0 } (no .fields wrapper in send.phtml; that selector serves the
+   giftregistry/invitations markup). */
+@layer modules {
+
+  /* ===== form structure (.form.send.friend) ================================ */
+
+  /* blank .abs-add-fields: both the Sender fieldset and each recipient row's
+     nested fieldset. */
+  .form.send.friend .fieldset {
+    margin-block-end: 5rem; /* 50px literal in blank (not an @indent token) */
+  }
+
+  /* the inputs stop short of the field width so the absolute Remove link has a
+     lane at their right. Common in blank's compiled css, but desktop overrides
+     it (track override below), so scoped mobile-only here: left unscoped it
+     would shrink the control WITHIN the desktop 50% grid track. */
+  @media (--screen-m-max) {
+    .form.send.friend .fieldset .field:not(.choice) .control {
+      width: 70%;
+    }
+  }
+
+  /* the Add Invitee toolbar (the only .actions-toolbar that is not the first
+     child of its fieldset). */
+  .form.send.friend .fieldset .actions-toolbar:not(:first-child) > .secondary .action.add {
+    margin-block-start: var(--indent-l); /* @indent__l, 30px */
+  }
+
+  /* the max-recipients notice (#max-recipient-message); the notice skin itself
+     is the lib messages component. */
+  .form.send.friend .message.notice {
+    margin-block: var(--indent-l) 0; /* @indent__l, 30px */
+    margin-inline: 0;
+  }
+
+  /* a recipient row (rowBuilder appends div.additional wrappers into
+     #recipients-options); the positioning context for its Remove link. */
+  .form.send.friend .additional {
+    margin-block-start: 5.5rem; /* 55px */
+    position: relative;
+  }
+
+  /* ===== the Remove <button> on a recipient row ============================
+     blank .abs-action-remove: the button-as-link skin (lib .action-as-link; the
+     markup carries no .action-as-link class, so the lib's as-link look is drawn
+     here from its --button-as-link-* component tokens) pulled out of flow and parked at
+     the right of the row's inputs. */
+  .form.send.friend .action.remove {
+    /* placement: in the inputs' right-hand lane (70% control + 10px) */
+    position: absolute;
+    inset-block-start: 3.1rem; /* 31px: level with the row's first input (label above it) */
+    inset-inline-start: var(--indent-s); /* @indent__s, 10px */
+    margin-inline-start: 70%; /* the mobile control width */
+    width: auto; /* undoes the lib toolbar's mobile full-width action */
+
+    /* the as-link skin */
+    display: inline;
+    padding: var(--button-as-link-padding);
+    line-height: var(--button-as-link-line-height);
+    font-size: inherit;
+    font-weight: var(--font-weight-regular);
+    color: var(--button-as-link-color);
+    text-decoration: var(--button-as-link-text-decoration);
+    background: none;
+    border: 0;
+    border-radius: 0;
+
+    &:visited {
+      color: var(--button-as-link-color);
+      text-decoration: var(--button-as-link-text-decoration);
+    }
+
+    &:hover {
+      color: var(--button-as-link-hover-color);
+      text-decoration: var(--button-as-link-hover-text-decoration);
+      background: none;
+      border: 0;
+    }
+
+    &:active,
+    &:focus {
+      background: none;
+      border: 0;
+    }
+
+    &:active {
+      color: var(--link-active-color); /* #ff5501 */
+      text-decoration: var(--link-active-text-decoration);
+    }
+
+    &:active,
+    &:not(:focus) {
+      box-shadow: none;
+    }
+
+    &.disabled,
+    &[disabled],
+    fieldset[disabled] & {
+      color: var(--button-as-link-color);
+      opacity: var(--button-as-link-disabled-opacity);
+      cursor: default;
+      pointer-events: none;
+      text-decoration: underline;
+    }
+  }
+
+  /* ===== desktop (>= @screen__m): blank .abs-add-fields-desktop ============ */
+  @media (--screen-m) {
+    /* blank narrows the control to 50% OF THE FIELD (its control was the
+       74.2% float itself). The lib renders the field as a [25.8% | 1fr] grid
+       with the control filling its track, so the faithful port narrows the
+       TRACK: width: 50% on the control here would resolve against the track
+       and land at 37% of the field. */
+    .form.send.friend .fieldset > .field:not(.choice):not(.no-label) {
+      grid-template-columns: var(--form-field-type-label-inline-width) 50%;
+    }
+
+    /* the Remove link follows: past the inline label column + the control
+       (blank .abs-action-remove-desktop, compiled margin-left 75.8%), and up
+       to the input line (labels sit left now). */
+    .form.send.friend .fieldset .additional .action.remove {
+      margin-inline-start: calc(var(--form-field-type-label-inline-width) + 50%); /* 25.8% + 50% = 75.8% */
+      inset-block-start: 0.6rem; /* 6px */
+    }
+  }
+
+  /* ===== PDP "Email" link (.action.mailto.friend) ===========================
+     Sits in .product-social-links next to the wishlist/compare links; the
+     Catalog module's shared .product-social-links .action rule (layer product)
+     already lays it out (inline-flex icon+text link, masked ::before tinted
+     currentColor) but ships no mask-image for mailto, which would leave a solid
+     16px square. This supplies the envelope and the blank ink size: blank's
+     @icon-envelope icon-font glyph at font-size 28px renders ink of
+     28 * 514/1024 x 28 * 366/1024 ~= 14x10px (envelope.svg is cropped to the
+     glyph bbox, so contain reproduces it exactly). blank's margin-left -7px
+     (left-bearing compensation for the 28px glyph advance box) and the span's
+     28px line-height are icon-font leftovers, dropped: the masked box is flush
+     and the flex row centres the pair. */
+  .action.mailto.friend::before {
+    content: "";
+    width: 1.4rem; /* 14px ink */
+    height: 1rem; /* 10px ink */
+    background-color: currentColor;
+    -webkit-mask: var(--icon-envelope) center / contain no-repeat;
+            mask: var(--icon-envelope) center / contain no-repeat;
+  }
+
+}

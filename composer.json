@@ -1,0 +1,15 @@
+{
+    "name": "renaissance/module-style-sendfriend",
+    "description": "Renaissance Themes: Magento_SendFriend module styling",
+    "type": "magento2-component",
+    "license": "OSL-3.0",
+    "require": {
+        "renaissance/theme-frontend-open-source": "^1.0",
+        "magento/module-send-friend": "*"
+    },
+    "extra": {
+        "map": [
+            ["module.css", "app/design/frontend/Renaissance/open-source/Magento_SendFriend/web/css/source/module.css"]
+        ]
+    }
+}
